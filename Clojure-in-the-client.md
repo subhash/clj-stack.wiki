@@ -97,5 +97,47 @@ There are a couple of points worth noting here:
 
 ### Organizing the components
 
+A little cleanup leads to the following:
+
+```clojure
+(ns clj-stack.core
+  (:require [om.core :as om]
+            [om.dom :as dom]))
+
+(enable-console-print!)
+
+(def app-state (atom {:videos 
+                      [{:id 1 :title "Intro to Datomic" :url "http://www.youtube.com/embed/RKcqYZZ9RDY"}
+                       {:id 2 :title "The Functional Final Frontier" :url "http://www.youtube.com/embed/DMtwq3QtddY"}]}))
+
+(defn video-view [video owner]
+  (reify om/IRender
+    (render [_]
+      (dom/li nil
+        (dom/a #js {:href (:url video)} (:title video))))))
+
+
+(defn videos-view [videos owner]
+  (reify om/IRender
+    (render [_]
+      (apply dom/ul nil
+        (om/build-all video-view videos)))))
+
+
+(defn app-view [model owner]
+  (reify om/IRender
+      (render [_]
+        (dom/div nil
+          (dom/h2 nil "Poor man's YouTube")
+          (om/build videos-view (:videos model))))))
+
+(om/root
+  app-view
+  app-state
+  {:target (. js/document (getElementById "app"))})
+```
+
+* `om/build` takes a function (with a component interface) and applies it on the model (or a part thereof) and produces a DOM structure which can then be nested within another DOM. `om/build-all` does the same for a collection of objects
+* `#js ..` is a reader literal for indicating that the following form needs to be parsed into a JavaScript object. It is usually used as part of the second parameter for the DOM functions and used to set attributes on the DOM node.
 
 
