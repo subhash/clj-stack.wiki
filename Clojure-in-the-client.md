@@ -89,3 +89,13 @@ So, in order to get closer to our goal of building YouTube, we need to
         (apply dom/ul nil 
           (map #(dom/li nil (:title %)) (:videos app))))))
 ```
+
+There are a couple of points worth noting here:
+* The function is starting to resemble a HTML template, but it is actual working code. This allows you to go beyond any template language and use all the power of ClojureScript to construct the DOM structure
+* The `reify` function constructs an Object implementing said interfaces. In this case it is returning a UI component which is capable of `render`ing.
+* It is easy to see how this can get messy. In the next section, we'll see how to organize the components in a hierarchy aligned with the actual view.
+
+### Organizing the components
+
+
+
