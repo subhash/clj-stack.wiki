@@ -3,7 +3,7 @@
 * [ReactJS](http://facebook.github.io/react/) is a Javascript framework that breaks up the client-side application into an application model and views that work upon the model to produce UI in the form of a DOM
 * [Om](http://facebook.github.io/react/) is a ClojureScript adapter to ReactJS. It guides the UI to become a set of stateless functions that transact only on the mutable application state.
 
-### Create an OM project
+### Meet & Greet
 
 The easiest way to create an Om project is to use the `mies-om` template, as follows:
 
@@ -43,6 +43,49 @@ Let's build the project with:
 
     lein cljsbuild once clj-stack
 
-
 Now, when you open the project's `index.html` in your browser, you'll see a cheery greeting of "Hello World!"
 
+
+### Raising the pitch
+
+Now that we have something simple working, let's try and build an actual UI. How about a page that displays a list of videos, monitors usage and analyses patterns from it? We need to start by defining the application model. Look into `core.cljs`:
+
+```clojure
+(ns clj-stack.core
+  (:require [om.core :as om]
+            [om.dom :as dom]))
+
+(enable-console-print!)
+
+(def app-state (atom {:text "Hello world!"}))
+
+(om/root
+  (fn [app owner]
+    (reify om/IRender
+      (render [_]
+        (dom/h1 nil (:text app)))))
+  app-state
+  {:target (. js/document (getElementById "app"))})
+
+```
+`om/root` ties together the following:
+* `app-state` defines a mutable data structure that acts as the application model. This model is updated by defined transactions
+* DOM container element in the page (look into `index.html` for an element with id `app`)
+* An adapter function that converts the application state into DOM elements which can then be rendered into the above container
+
+So, in order to get closer to our goal of building YouTube, we need to 
+
+* Change the application model to something like this:
+```clojure
+(def app-state (atom {:videos 
+                      [{:id 1 :title "Intro to Datomic" :url "http://www.youtube.com/embed/RKcqYZZ9RDY"}
+                       {:id 2 :title "The Functional Final Frontier" :url "http://www.youtube.com/embed/DMtwq3QtddY"}]}))
+```
+* Modify the adapter function to convert each video into a list-item and bundle them together into a list:
+```clojure
+(fn [app owner]
+    (reify om/IRender
+      (render [_]
+        (apply dom/ul nil 
+          (map #(dom/li nil (:title %)) (:videos app))))))
+```
