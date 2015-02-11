@@ -161,9 +161,10 @@ In order to allow users to submit videos, we need to construct a form for input 
 (defn add-video [videos owner]
   (let [title (-> (om/get-node owner "new-video-title") .-value)
         url (-> (om/get-node owner "new-video-url") .-value)]
-    (om/transact! videos #(conj % {:id (gensym "video") :title title :url url}))))
+    (om/transact! videos #(conj % {:id (rand-int 1000) :title title :url url}))
+    (println "app-state: " @app-state)))
 ```
-Here, `videos` is part of the application model but is not just a simple vector. It is what is referred to as a 'Cursor' - a "pointer" into the application model. This allows updates at that point using `transact!` and a transforming function. Here, we simply add a new video to the list of existing videos. 
+Here, `videos` is part of the application model but is not just a simple vector. It is what is referred to as a 'Cursor' - a "pointer" into the application model. This allows updates at that point using `transact!` and a transforming function. In `add-video`, we simply add a new video to the list of existing videos. You can see the `app-state` being updated by opening the browser console. 
 
 ### Finishing touches
 
