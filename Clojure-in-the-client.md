@@ -140,7 +140,7 @@ A little cleanup leads to the following:
 * `om/build` takes a function (with a component interface) and applies it on the model (or a part thereof) and produces a DOM structure which can then be nested within another DOM. `om/build-all` does the same for a collection of objects
 * `#js ..` is a reader literal (or [tagged literal](http://clojure.org/reader#The%20Reader--Tagged%20Literals))for indicating that the following form needs to be parsed into a JavaScript object. It is usually used as part of the second parameter for the DOM functions and used to set attributes on the DOM node.
 
-### Adding and removing videos
+### Adding videos
 
 In order to allow users to submit videos, we need to construct a form for input of title and url. Let's build a view for it
 
@@ -202,8 +202,42 @@ Now, it's easy to clear the `input` controls. We simply need to reset the applic
 (om/set-state! owner :new-video-url "")
 ```
 
+### Deleting a video
 
+This seems like a simple task because we just need to add a `button` to `video-view`. But the real problem is that the application model within `video-view` is only the particular video. We need access to the parent vector which holds this video, in order to delete it.
 
+Here, we'll use the strategy of informing the parent component about this video being deleted. This will demonstrate how different components can correspond with each other asynchronously. The required ingredients are:
+
+* Include `cljs.core.async` in requirements:
+```clojure
+(ns clj-stack.core
+  (:require-macros [cljs.core.async.macros :refer [go]])
+  (:require [om.core :as om]
+            [om.dom :as dom]
+            [cljs.core.async :refer [chan put! <!]]))
+```
+
+* A `channel` is an abstraction over asynchronous callbacks. Here, `videos-view` creates a channel and passes it down to `video-view` by merging it with the initial application state. It also waits on the channel and removes all videos that come through it. `go` helps set up this event loop. 
+
+```clojure
+(defn videos-view [videos owner]
+  (reify
+    om/IInitState
+    (init-state [_] {:delete_channel (chan)})
+    om/IWillMount
+    (will-mount [_]
+      (let [delete_channel (om/get-state owner :delete_channel)]
+        (go (loop []
+          (let [del-video (<! delete_channel)]
+            (om/transact! videos
+              (fn [vs] (vec (remove #(= % del-video) vs))))
+            (recur))))))
+    om/IRenderState
+    (render-state [_ {:keys [delete_channel]}]
+      (apply dom/ul nil
+        (om/build-all video-view videos
+                      {:init-state {:delete_channel delete_channel}})))))
+```
 
 ### Finishing touches
 
