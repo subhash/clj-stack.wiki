@@ -164,7 +164,13 @@ In order to allow users to submit videos, we need to construct a form for input 
     (om/transact! videos #(conj % {:id (rand-int 1000) :title title :url url}))
     (println "app-state: " @app-state)))
 ```
-Here, `videos` is part of the application model but is not just a simple vector. It is what is referred to as a 'Cursor' - a "pointer" into the application model. This allows updates at that point using `transact!` and a transforming function. In `add-video`, we simply add a new video to the list of existing videos. You can see the `app-state` being updated by opening the browser console. 
+Here, `videos` is part of the application model but is not just a simple vector. It is what is referred to as a 'Cursor' - a "pointer" into the application model. This allows updates at that point using `transact!` and a transforming function. In `add-video`, we simply add a new video to the list of existing videos. The `new-video-view` will be functional when you add the following line to `app-view`
+
+```clojure
+(om/build new-video-view (:videos model))
+```
+
+Refresh the browser and try adding a video. Open the browser console and you will be able to see the updated value of `app-state` being printed. The only hitch is that the input elements are not being cleared after the addition of a video
 
 ### Finishing touches
 
