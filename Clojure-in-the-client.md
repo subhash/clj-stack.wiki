@@ -57,19 +57,19 @@ Now that we have something simple working, let's try and build an actual UI. How
 
 (enable-console-print!)
 
-(def app-state (atom {:text "Hello world!"}))
+(def app-model (atom {:text "Hello world!"}))
 
 (om/root
   (fn [app owner]
     (reify om/IRender
       (render [_]
         (dom/h1 nil (:text app)))))
-  app-state
+  app-model
   {:target (. js/document (getElementById "app"))})
 
 ```
 `om/root` ties together the following:
-* `app-state` defines a mutable data structure that acts as the application model. This model is updated by defined transactions
+* `app-model` defines a mutable data structure that acts as the application model. This model is updated by defined transactions
 * DOM container element in the page (look into `index.html` for an element with id `app`)
 * An adapter function that converts the application state into DOM elements which can then be rendered into the above container
 
@@ -77,7 +77,7 @@ So, in order to get closer to our goal of building YouTube, we need to
 
 * Change the application model to something like this:
 ```clojure
-(def app-state (atom {:videos 
+(def app-model (atom {:videos 
                       [{:id 1 :title "Intro to Datomic" :url "http://www.youtube.com/embed/RKcqYZZ9RDY"}
                        {:id 2 :title "The Functional Final Frontier" :url "http://www.youtube.com/embed/DMtwq3QtddY"}]}))
 ```
@@ -106,7 +106,7 @@ A little cleanup leads to the following:
 
 (enable-console-print!)
 
-(def app-state (atom {:videos 
+(def app-model (atom {:videos 
                       [{:id 1 :title "Intro to Datomic" :url "http://www.youtube.com/embed/RKcqYZZ9RDY"}
                        {:id 2 :title "The Functional Final Frontier" :url "http://www.youtube.com/embed/DMtwq3QtddY"}]}))
 
@@ -133,7 +133,7 @@ A little cleanup leads to the following:
 
 (om/root
   app-view
-  app-state
+  app-model
   {:target (. js/document (getElementById "app"))})
 ```
 
@@ -162,7 +162,7 @@ In order to allow users to submit videos, we need to construct a form for input 
   (let [title (-> (om/get-node owner "new-video-title") .-value)
         url (-> (om/get-node owner "new-video-url") .-value)]
     (om/transact! videos #(conj % {:id (rand-int 1000) :title title :url url}))
-    (println "app-state: " @app-state)))
+    (println "app-model: " @app-model)))
 ```
 Here, `videos` is part of the application model but is not just a simple vector. It is what is referred to as a 'Cursor' - a "pointer" into the application model. This allows updates at that point using `transact!` and a transforming function. In `add-video`, we simply add a new video to the list of existing videos. The `new-video-view` will be functional when you add the following line to `app-view`
 
@@ -170,7 +170,7 @@ Here, `videos` is part of the application model but is not just a simple vector.
 (om/build new-video-view (:videos model))
 ```
 
-Refresh the browser and try adding a video. Open the browser console and you will be able to see the updated value of `app-state` being printed. The only hitch is that the input elements are not being cleared after the addition of a video
+Refresh the browser and try adding a video. Open the browser console and you will be able to see the updated value of `app-model` being printed. The only hitch is that the input elements are not being cleared after the addition of a video
 
 ### Clearing up
 
@@ -260,3 +260,5 @@ Here, we'll use the strategy of informing the parent component about this video 
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
         <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/js/bootstrap.min.js"></script>
 ```
+
+The final version of the client code, instrumented with bootstrap is available at https://github.com/subhash/clj-stack/blob/master/src/clj_stack/core.cljs
