@@ -140,4 +140,13 @@ A little cleanup leads to the following:
 * `om/build` takes a function (with a component interface) and applies it on the model (or a part thereof) and produces a DOM structure which can then be nested within another DOM. `om/build-all` does the same for a collection of objects
 * `#js ..` is a reader literal for indicating that the following form needs to be parsed into a JavaScript object. It is usually used as part of the second parameter for the DOM functions and used to set attributes on the DOM node.
 
+### Finishing touches
 
+[Bootstrap](http://getbootstrap.com/) is an easy way to make things look pretty. Add this snippet to `index.html` to quickly include Bootstrap in this project:
+
+```html
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/css/bootstrap.min.css">
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/css/bootstrap-theme.min.css">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/js/bootstrap.min.js"></script>
+```
