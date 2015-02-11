@@ -172,6 +172,29 @@ Here, `videos` is part of the application model but is not just a simple vector.
 
 Refresh the browser and try adding a video. Open the browser console and you will be able to see the updated value of `app-state` being printed. The only hitch is that the input elements are not being cleared after the addition of a video
 
+### Clearing up
+
+We could always use the `ref` value of the nodes to clear the value once the video is added. Instead, let's try a slightly complicated route to demonstrate how we can maintain application state that is local to a component. Here's a modified version of `new-video-view`:
+
+```clojure
+(defn new-video-view [videos owner]
+  (reify 
+    om/IInitState
+    (init-state [_] {:new-video-name "" :new-video-url ""})
+    om/IRenderState
+    (render-state [_ state]
+            (dom/div nil
+             (dom/input #js {:ref "new-video-title" :type "text" :placeholder "Title"
+                             :value (:new-video-name state)
+                             :onChange #(om/set-state! owner :new-video-name (.. % -target -value))})
+             (dom/input #js {:ref "new-video-url" :type "text" :placeholder "URL"
+                             :value (:new-video-url state)
+                             :onChange #(om/set-state! owner :new-video-url (.. % -target -value))})
+             (dom/button #js {:onClick #(add-video videos owner)} "Add")))))
+```
+* Firstly, we implement another interface called `IInitState` through which we provide an initial application state (both values to "")
+* Each `input` element reads its 
+
 ### Finishing touches
 
 [Bootstrap](http://getbootstrap.com/) is an easy way to make things look pretty. Add this snippet to `index.html` to quickly include Bootstrap in this project:
