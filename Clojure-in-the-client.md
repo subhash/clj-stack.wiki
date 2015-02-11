@@ -138,7 +138,32 @@ A little cleanup leads to the following:
 ```
 
 * `om/build` takes a function (with a component interface) and applies it on the model (or a part thereof) and produces a DOM structure which can then be nested within another DOM. `om/build-all` does the same for a collection of objects
-* `#js ..` is a reader literal for indicating that the following form needs to be parsed into a JavaScript object. It is usually used as part of the second parameter for the DOM functions and used to set attributes on the DOM node.
+* `#js ..` is a reader literal (or [tagged literal](http://clojure.org/reader#The%20Reader--Tagged%20Literals))for indicating that the following form needs to be parsed into a JavaScript object. It is usually used as part of the second parameter for the DOM functions and used to set attributes on the DOM node.
+
+### Adding and removing videos
+
+In order to allow users to submit videos, we need to construct a form for input of title and url. Let's build a view for it
+
+```clojure
+(defn new-video-view [videos owner]
+  (reify om/IRender
+    (render [_]
+            (dom/div nil
+             (dom/input #js {:ref "new-video-title" :type "text" :placeholder "Title"})
+             (dom/input #js {:ref "new-video-url" :type "text" :placeholder "URL"})
+             (dom/button #js {:onClick #(add-video videos owner)} "Add")))))
+```
+* We use the `#js` reader literal to introduce attributes in the DOM nodes eg. `type`
+* `ref` indicates the node's id and will be used later to find the user-provided values
+* Event handlers can be easily incorporated the same way. Here, we respond to the button's click by calling a function `add-video`
+
+```clojure
+(defn add-video [videos owner]
+  (let [title (-> (om/get-node owner "new-video-title") .-value)
+        url (-> (om/get-node owner "new-video-url") .-value)]
+    (om/transact! videos #(conj % {:id (gensym "video") :title title :url url}))))
+```
+Here, `videos` is part of the application model but is not just a simple vector. It is what is referred to as a 'Cursor' - a "pointer" into the application model. This allows updates at that point using `transact!` and a transforming function. Here, we simply add a new video to the list of existing videos. 
 
 ### Finishing touches
 
