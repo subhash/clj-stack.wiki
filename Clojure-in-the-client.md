@@ -193,7 +193,17 @@ We could always use the `ref` value of the nodes to clear the value once the vid
              (dom/button #js {:onClick #(add-video videos owner)} "Add")))))
 ```
 * Firstly, we implement another interface called `IInitState` through which we provide an initial application state (both values to "")
-* Each `input` element reads its 
+* Instead of `IRender`, we implement `IRenderState` which allows the application state to be passed down during rendering. At this point, each `input` element reads its initial value from the application state As the user changes the value of the input, the new value is updated in the application state
+
+Now, it's easy to clear the `input` controls. We simply need to reset the application state in `add-video` using the following:
+
+```clojure
+(om/set-state! owner :new-video-name "")
+(om/set-state! owner :new-video-url "")
+```
+
+
+
 
 ### Finishing touches
 
