@@ -239,6 +239,17 @@ Here, we'll use the strategy of informing the parent component about this video 
                       {:init-state {:delete_channel delete_channel}})))))
 ```
 
+* Lastly, we set up `video-view` to receive the delete channel through its application state and `put!` the video to be deleted into the channel when the button is clicked
+
+```clojure
+(defn video-view [video owner]
+  (reify om/IRenderState
+    (render-state [_ {:keys [delete_channel]}]
+      (dom/li nil
+        (dom/a #js {:href (:url video)} (:title video))
+        (dom/button #js {:onClick #(put! delete_channel @video)} "Delete")))))
+```
+
 ### Finishing touches
 
 [Bootstrap](http://getbootstrap.com/) is an easy way to make things look pretty. Add this snippet to `index.html` to quickly include Bootstrap in this project:
