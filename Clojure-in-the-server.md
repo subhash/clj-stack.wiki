@@ -4,7 +4,7 @@ Now that we have things working within the browser, let's hit the highway and se
 
 * First, let's make space for the Clojure code that we will soon be creating. Create new folders `src/clj` and `src/cljs` and move the existing `clj_stack` under `src/cljs`
 * Create a new folder for holding static files and resources - `resources/public`
-* Modify `project.clj` to update obsolete paths and include server framework, `Pedestal` and its dependencies:
+* Modify `project.clj` to update obsolete paths and include dependencies. [Pedestal](https://github.com/pedestal/pedestal) is a web application framework that helps in routing and serving HTTP requests while the underlying Ring framework takes care of low-level HTTP. 
 
 ```clojure
 (defproject clj-stack "0.1.0-SNAPSHOT"
@@ -42,5 +42,49 @@ Now that we have things working within the browser, let's hit the highway and se
                 :source-map true}}]})
 ```
 
-### Pedestal and friends
+### Server and service
+
+The `server` is the running instance of our application. `src\clj\clj_stack\server.clj`:
+
+```clojure
+(ns clj_stack.server
+  (:gen-class) ; for -main method in uberjar
+  (:require [io.pedestal.http :as server]
+            [clj_stack.service :as service]
+            [clojure.tools.namespace.repl :refer [refresh]]))
+
+;; This is an adapted service map, that can be started and stopped
+;; From the REPL you can call server/start and server/stop on this service
+(defonce runnable-service (server/create-server service/service))
+```
+
+The `service` handles all incoming requests. `src\clj\clj_stack\service.clj`:
+
+```clojure
+(ns clj_stack.service
+  (:require [io.pedestal.http :as bootstrap]
+            [io.pedestal.http.route :as route]
+            [io.pedestal.http.body-params :as body-params]
+            [io.pedestal.http.route.definition :refer [defroutes]]
+            [ring.util.response :as ring-resp]))
+
+
+(defn home-page
+  [request]
+  (ring-resp/response "Hello World"))
+
+
+(defroutes routes
+  [[["/" {:get home-page}]]])
+
+(def service {:env :prod
+              ::bootstrap/routes routes
+              ::bootstrap/resource-path "/public"
+              ::bootstrap/type :jetty
+              ::bootstrap/port 8080})
+```
+
+From the project dir, execute `lein repl`. This will start the repl in the `clj_stack.server` namespace (Note the `:main clj_stack.server` configuration in `project.clj`). Now, you can run `(server/start-server runnable-service)` to start up the service. Point the browser to `localhost:8080` and you will see a greeting again, only this time it comes over HTTP.
+
+
 
