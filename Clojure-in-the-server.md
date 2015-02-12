@@ -27,7 +27,7 @@ Now that we have things working within the browser, let's hit the highway and se
               :source-paths ["src/cljs"]
               :compiler {
                 :output-to "resources/public/clj_stack.js"
-                :output-dir "resource/public"
+                :output-dir "resources/public"
                 :optimizations :none
                 :cache-analysis true
                 :source-map true}}]})
