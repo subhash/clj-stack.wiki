@@ -86,5 +86,35 @@ The `service` handles all incoming requests. `src\clj\clj_stack\service.clj`:
 
 From the project dir, execute `lein repl`. This will start the repl in the `clj_stack.server` namespace (Note the `:main clj_stack.server` configuration in `project.clj`). Now, you can run `(server/start-server runnable-service)` to start up the service. Point the browser to `localhost:8080` and you will see a greeting again, only this time it comes over HTTP.
 
+### Rendering HTML files
+
+Before we can render our `index.html` from the server, we need to alter some of the paths of the javascript dependencies so that they are fetched from the target of the cljs compilation (`resources/public`):
+
+```html
+        <script src="goog/base.js" type="text/javascript"></script>
+        <script src="clj_stack.js" type="text/javascript"></script>
+```
+
+Alter the `clj_stack.service/home-page` function to:
+
+```clojure
+(defn home-page
+  [request]
+  (-> (ring-resp/file-response "index.html")
+      (ring-resp/content-type "text/html")))
+```
+
+This uses the `ring` API to render the HTML file as the response and set the Content-Type of the response to `text/html`. 
+
+But, for this to work, we need to reload the server. This is a 3-step process or stopping the server, reloading the namespace and starting the server again. Hit `Ctrl+C` in the server repl to get the prompt and enter the following:
+
+```clojure
+(server/stop runnable-service)
+(refresh)
+(server/start runnable-service)
+```
+
+Once the servers starts up again, open the browser at `localhost:8080` and you will see our Fake YouTube  app work in all its glory
+
 
 
