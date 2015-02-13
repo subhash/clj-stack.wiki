@@ -262,3 +262,6 @@ Here, we'll use the strategy of informing the parent component about this video 
 ```
 
 The final version of the client code, instrumented with bootstrap is available at https://github.com/subhash/clj-stack/blob/master/src/clj_stack/core.cljs
+
+
+Next up  [[Clojure in the server]]
