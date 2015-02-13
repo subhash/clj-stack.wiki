@@ -139,4 +139,11 @@ We also need to add a route that will respond to `/videos`:
     ["/videos" {:get videos}]]])
 ```
 
+Once you restart the server, try running this: `curl http://localhost:8080/videos` and you will see the expected edn response from the server. 
 
+In order to update the client to use this data API, we will be using a library called `om-sync` which will come in handy later when we need to automate the communication between the client and the server. For now, add these dependencies:
+`project.clj`: `[om-sync "0.1.1"]` (under `:dependencies`)
+`core.cljs`: `[om-sync.util :refer [edn-xhr]]` (as a `:require` clause)
+
+
+ 
