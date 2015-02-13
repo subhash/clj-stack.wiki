@@ -116,5 +116,27 @@ But, for this to work, we need to reload the server. This is a 3-step process or
 
 Once the servers starts up again, open the browser at `localhost:8080` and you will see our Fake YouTube  app work in all its glory
 
+### Data API
+
+Since we have a fully working server, it seems to be a shame to maintain the video list locally in the client. Especially since a browser refresh will undo all the hard work of adding new videos! In order to move the data model to the server-side, we need to add the following: an atom to track the model and a web-service function to return the videos in `edn` format (EDN is considered an improvement from JSON and is handy here because it's a subset of the Clojure notation and therefore does not require any marshalling/unmarshalling logic)
+
+```clojure
+(def data-model 
+  (atom 
+   {:videos
+    [{:id 1 :title "Intro to Datomic" :url "http://www.youtube.com/embed/RKcqYZZ9RDY"}
+    {:id 2 :title "The Functional Final Frontier" :url "http://www.youtube.com/embed/DMtwq3QtddY"}]}))
+
+(defn videos [request]
+  (bootstrap/edn-response @data-model))
+```
+
+We also need to add a route that will respond to `/videos`:
+
+```clojure
+(defroutes routes
+  [[["/" {:get home-page}]
+    ["/videos" {:get videos}]]])
+```
 
 
