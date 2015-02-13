@@ -143,9 +143,21 @@ Once you restart the server, try running this: `curl http://localhost:8080/video
 
 In order to update the client to use this data API, we will be using a library called `om-sync` which will come in handy later when we need to automate the communication between the client and the server. For now, add these dependencies:
 
-`project.clj`: `[om-sync "0.1.1"]` (under `:dependencies`)
+project.clj - `[om-sync "0.1.1"]` (under `:dependencies`)
 
-`core.cljs`: `[om-sync.util :refer [edn-xhr]]` (as a `:require` clause)
+core.cljs - `[om-sync.util :refer [edn-xhr]]` (as a `:require` clause)
+
+To finish, replace the `(om/root ..)` call at the end to the following instead:
+
+```clojure
+(edn-xhr 
+ (let [target (. js/document (getElementById "app"))]
+   {:method :get 
+    :url "/videos"
+    :on-complete #(om/root app-view % {:target target})}))
+```
+
+`edn-xhr` makes an asynchronous request to the said URL and on receiving a response calls the callback function which roots the view to the application model received
 
 
  
