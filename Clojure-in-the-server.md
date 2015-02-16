@@ -196,6 +196,25 @@ Let's start by adding a couple of URL endpoints and corresponding handlers for a
 
 ```
 
+The client requires corresponding changes while responding to the add and remove actions, whereby a `edn-xhr` asynchronous call relays the change in the application model to the server
 
+```clojure
+; core.cljs
 
+(defn add-video [videos owner]
+  (let [title (-> (om/get-node owner "new-video-title") .-value)
+        url (-> (om/get-node owner "new-video-url") .-value)
+        video-data {:id (rand-int 1000) :title title :url url}]
+    (om/transact! videos #(conj % video-data))
+    (println "app-model: " @app-model)
+    (edn-xhr {:url "/videos" :method :post :data video-data})
+    (om/set-state! owner :new-video-name "")
+    (om/set-state! owner :new-video-url "")))
+
+(defn delete-video [videos del-video]
+  (om/transact! videos
+    (fn [vs] (vec (remove #(= % del-video) vs))))
+  (edn-xhr {:url (str "/videos/" (:id del-video)) :method :delete}))
+
+```
  
