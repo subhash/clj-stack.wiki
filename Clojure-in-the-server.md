@@ -217,4 +217,5 @@ The client requires corresponding changes while responding to the add and remove
   (edn-xhr {:url (str "/videos/" (:id del-video)) :method :delete}))
 
 ```
- 
+
+Make sure you play with the application to convince yourself that the data model changes in accordance with the user action. Any server restart should reset the model state to its initial value. Now, all that remains is for us to persist this data model and attempt some analysis on it. And that brings us to [[Clojure in the Database]]
