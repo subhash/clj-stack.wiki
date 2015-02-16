@@ -162,9 +162,39 @@ To finish, replace the `(om/root ..)` call at the end to the following instead:
 By emptying the client-side application model and refreshing the browser, you can verify that the data is indeed initialized from the server:
 
 ```clojure
+; core.cljs
 (def app-model (atom {:videos []}))
 ```
 
+
+### Model updates
+
+Since the data-model is now maintained in the server, we need to update the server for every change that happens in the client-side application model. 
+
+Let's start by adding a couple of URL endpoints and corresponding handlers for adding and deleting videos
+
+```clojure
+; service.clj
+
+(defn delete-video [request]
+  (let [id (Integer/parseInt (get-in request [:path-params :id]))]
+    (swap! data-model
+      (fn [d]
+        (update-in d [:videos]
+          #(for [el % :when (not= id (:id el))] el))))
+    (bootstrap/edn-response {:id id :data data-model})))
+
+(defn add-video [request]
+  (let [video (:edn-params (body-params/edn-parser request))]
+    (swap! data-model (fn [d] (update-in d [:videos] #(conj % video))))
+    (ring-resp/response "ok")))
+
+(defroutes routes
+  [[["/" {:get home-page}]
+    ["/videos" {:get videos :post add-video}]
+    ["/videos/:id" {:delete delete-video}]]])
+
+```
 
 
 
