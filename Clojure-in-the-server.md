@@ -159,5 +159,13 @@ To finish, replace the `(om/root ..)` call at the end to the following instead:
 
 `edn-xhr` makes an asynchronous request to the said URL and on receiving a response calls the callback function which roots the view to the application model received
 
+By emptying the client-side application model and refreshing the browser, you can verify that the data is indeed initialized from the server:
+
+```clojure
+(def app-model (atom {:videos []}))
+```
+
+
+
 
  
