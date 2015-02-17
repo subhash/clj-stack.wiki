@@ -41,7 +41,7 @@ Browsing through the files, `project.clj` looks like this:
 
 Let's build the project with:
 
-    lein cljsbuild once clj-stack
+    lein cljsbuild auto clj-stack
 
 Now, when you open the project's `index.html` in your browser, you'll see a cheery greeting of "Hello World!"
 
