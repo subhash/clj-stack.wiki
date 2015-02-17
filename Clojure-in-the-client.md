@@ -97,7 +97,7 @@ There are a couple of points worth noting here:
 
 ### Organizing the components
 
-It is possible to logically separate each part of the view into a "Component" function, which returns an Object implementing `IRender`. This component function is also provided the part of the application model that is needs to work this. For eg, we destructure the application view into a `videos-view`, which contains multiple `video-view`s
+It is possible to logically separate each part of the view into a "Component" function, which returns an Object implementing `IRender`. This component function is also provided the part of the application model that it needs to work with. For eg, we factor out the `app-view` into a `videos-view`, which contains multiple `video-views`:
 
 ```clojure
 (ns clj-stack.core
