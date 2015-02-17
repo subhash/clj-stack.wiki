@@ -43,7 +43,7 @@ Let's build the project with:
 
     lein cljsbuild auto clj-stack
 
-Now, when you open the project's `index.html` in your browser, you'll see a cheery greeting of "Hello World!"
+This build process compiles the ClojureScript code to Javascript files each time they are edited. The Javscript files are in turn referenced in `index.html`. Now, when you open the project's `index.html` in your browser, you'll see a cheery greeting of "Hello World!"
 
 
 ### Raising the pitch
