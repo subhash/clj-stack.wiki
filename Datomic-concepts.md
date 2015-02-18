@@ -13,6 +13,22 @@ Now, consider an Entity-Relationship view like in SQL systems. Here, the focus i
 
 ### Relational view of data
 
-In his [pathbreaking paper](http://www.seas.upenn.edu/~zives/03f/cis550/codd.pdf), E.F. Codd defines a relation as an n-tuple over n sets of values. For example, when we pick a value from the set of possible ages {0, 1, 2 ..} and a value from the set of possible names {"Fred", "Simon" ..} we can construct a relation like {32, "Lucy"} which can represent an entity in our system. The great thing about such a model is that I could also construct a relation {44, "Jerry", "32 Hounds St"} and that can represent a new entity without affecting other entities provided I have a set of addresses to pick from.
+In his [pathbreaking paper](http://www.seas.upenn.edu/~zives/03f/cis550/codd.pdf), E.F. Codd defines a relation as an n-tuple over n sets of values. For example, when we pick a value from the set of possible ages `{0, 1, 2 ..}` and a value from the set of possible names `{"Fred", "Simon" ..}` we can construct a relation like `{32, "Lucy"}` which can represent an entity in our system. The great thing about such a model is that I could also construct a relation `{44, "Jerry", "32 Hounds St"}` and that can represent a new entity without affecting other entities provided I have a set of addresses to pick from.
 
 These sets of values are the primary focus in this system of data modeling. The definition of such a set (or an "attribute") involves giving it a name, and specifying the codomain (or the range of values it can take). 
+
+
+
+
+[Install Datomic](http://docs.datomic.com/getting-started.html#install) and open the repl by running `bin/repl` in the directory where datomic was installed. Then,
+
+```bash
+user=> (use '[datomic.api :only [q db] :as d])
+nil
+user=> (def uri "datomic:mem://trial")
+#'user/uri
+user=> (d/create-database uri)
+true
+user=> (def conn (d/connect uri))
+#'user/conn
+```
