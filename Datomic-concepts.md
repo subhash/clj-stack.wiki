@@ -36,13 +36,9 @@ Points to note:
 
 ```clojure
 user=> (use '[datomic.api :only [q db] :as d])
-nil
 user=> (def uri "datomic:mem://trial")
-#'user/uri
 user=> (d/create-database uri)
-true
 user=> (def conn (d/connect uri))
-#'user/conn
 ```
 
 Now, let's try adding some attribute definitions, entering some values for them and test by querying:
@@ -53,5 +49,7 @@ user=> @(d/transact conn [{:db/id 1001 :db/ident :person/name :db/valueType :db.
 user=> @(d/transact conn [{:db/id 1002 :db/ident :person/age :db/valueType :db.type/long :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
 user=> ; add data
 user=> @(d/transact conn [{:db/id 1003 :person/name "Lucy" :person/age 32}])
+user=> @(d/transact conn [{:db/id 1004 :person/name "Fred"}])
+
 
 ```
