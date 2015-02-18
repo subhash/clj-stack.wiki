@@ -15,14 +15,26 @@ Now, consider an Entity-Relationship view like in SQL systems. Here, the focus i
 
 In his [pathbreaking paper](http://www.seas.upenn.edu/~zives/03f/cis550/codd.pdf), E.F. Codd defines a relation as an n-tuple over n sets of values. For example, when we pick a value from the set of possible ages `{0, 1, 2 ..}` and a value from the set of possible names `{"Fred", "Simon" ..}` we can construct a relation like `{32, "Lucy"}` which can represent an entity in our system. The great thing about such a model is that I could also construct a relation `{44, "Jerry", "32 Hounds St"}` and that can represent a new entity without affecting other entities provided I have a set of addresses to pick from.
 
-These sets of values are the primary focus in this system of data modeling. The definition of such a set (or an "attribute") involves giving it a name, and specifying the codomain (or the range of values it can take). 
+These sets of values are the primary focus in this system of data modeling. Such a set of values is actually an attribute of a particular type, from which it draws its values. We should be able to abstractly define an attribute by specify a name and a type like this: `{id: name type: string}`. Attribute definitions in Datomic comes very close to this:
+
+```clojure
+{:db/id 1001 :db/ident :person/name :db/valueType :db.type/string 
+:db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}
+```
+
+Points to note:
+* The keywords are namespaced to prevent collision. `:db` starts for internal identifiers and `:person` happens to be the namespace we have chosen for the new attribute.
+* The first three pairs are fairly self-explanatory. We need an `id` to point to this attribute, an `ident` to give it a specific name and a `valueType` to specify the kind of values it can take. 
+* `:db/cardinality` specifies if this attribute can take one or many values and we'll see about this later.
+* The underscore in `:db.install/_attribute` provides a useful facility in referencing, but we'll have to wait until later to discuss it in detail
+* In all, this makes for a good definition for a person's `name` attribute. Let's define more attributes and play with them in the repl.
 
 
-
+### Hands-on
 
 [Install Datomic](http://docs.datomic.com/getting-started.html#install) and open the repl by running `bin/repl` in the directory where datomic was installed. Then,
 
-```bash
+```clojure
 user=> (use '[datomic.api :only [q db] :as d])
 nil
 user=> (def uri "datomic:mem://trial")
