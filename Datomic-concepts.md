@@ -19,7 +19,7 @@ These sets of values are the primary focus in this system of data modeling. Such
 
 ```clojure
 {:db/id 1001 :db/ident :person/name :db/valueType :db.type/string 
-:db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}
+ :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}
 ```
 
 Points to note:
@@ -43,4 +43,16 @@ user=> (d/create-database uri)
 true
 user=> (def conn (d/connect uri))
 #'user/conn
+```
+
+Now, let's try adding some attribute definitions, entering some values for them and test by querying:
+
+```clojure
+user=> ; define attributes
+user=> @(d/transact conn [{:db/id 1001 :db/ident :person/name :db/valueType :db.type/string :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
+{:db-before datomic.db.Db@334a7714, :db-after datomic.db.Db@bad60295, :tx-data [#datom[13194139534317 50 #inst "2015-02-18T16:59:20.464-00:00" 13194139534317 true] #datom[1001 40 23 13194139534317 true] #datom[1001 41 35 13194139534317 true] #datom[1001 10 :person/name 13194139534317 true] #datom[0 13 1001 13194139534317 true]], :tempids {}}
+user=> @(d/transact conn [{:db/id 1002 :db/ident :person/age :db/valueType :db.type/long :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
+{:db-before datomic.db.Db@bad60295, :db-after datomic.db.Db@a840bda8, :tx-data [#datom[13194139534318 50 #inst "2015-02-18T17:03:32.280-00:00" 13194139534318 true] #datom[1002 40 22 13194139534318 true] #datom[1002 41 35 13194139534318 true] #datom[1002 10 :person/age 13194139534318 true] #datom[0 13 1002 13194139534318 true]], :tempids {}}
+
+
 ```
