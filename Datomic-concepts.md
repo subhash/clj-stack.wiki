@@ -85,7 +85,20 @@ It is easy to see how to extend this to create more complex relations. For eg.
 [?e :person/name ?n] [?e :person/age 44] ; entities with any name but age equal to 44
 ```
 
+Such a constructed relation constitutes a `:where` clause. Additionally, we would want to "project" a subset of columns out. This makes for a `:find` clause whereby we specify the list of variables whose values we seek. There are variations that return a single scalar value, a list of tuples or a list of scalar values
 
+```clojure
+:find ?n :where [?e :person/name ?n] [?e :person/age ?a] ; #{["Lucy"] ["Jerry"]}
+:find ?n . :where [?e :person/name ?n] [?e :person/age ?a] ; "Lucy"
+:find ?n ?a :where [?e :person/name ?n] [?e :person/age ?a] ; #{["Jerry" 44] ["Lucy" 32]}
+:find [?n ...] :where [?e :person/name ?n] [?e :person/age ?a] ; ["Lucy" "Jerry"]
+```
+
+You can verify the results in the repl:
+
+```clojure
+user=> (q '[:find [?n ...] :where [?e :person/name ?n] [?e :person/age ?a]] (db conn))
+```
 
 
 
