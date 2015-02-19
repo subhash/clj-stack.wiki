@@ -133,4 +133,12 @@ user=> @(d/transact conn [{:db/id #db/id[:db.part/user] :job/title "Startup foun
 This creates a job, finds the `person` entity and points back its `job` ref to this newly created entity. The underscore makes it like a "reverse reference"
 
 
+Now, we are well placed to decipher the mysterious expression in every attribute definition: `:db.install/_attribute :db.part/db`. We know that the underscore makes it a reverse reference and therefore, the reference `:db.install/attribute` runs from the entity `:db.part/db` to the newly defined attribute. That means that if we look into the (`:db.part/db`) entity's attribute values for `:db.install/attribute`, we will find all the attributes in the system. Let's try:
+
+```clojure
+user=> (q '[:find ?n :where [:db.part/db :db.install/attribute ?a] [?a :db/ident ?n]] (db conn))
+#{[:db/code] [:db/doc] [:job/title] [:db/fn] [:db.install/function] [:db/excise] [:db/cardinality] [:db/txInstant] [:db.excise/attrs] [:db.alter/attribute] [:db/noHistory] [:db/isComponent] [:db/fulltext] [:fressian/tag] [:db/index] [:person/job] [:db/lang] [:db.excise/before] [:job/salary] [:db.excise/beforeT] [:person/address] [:db.install/valueType] [:db.install/partition] [:db/valueType] [:db/unique] [:job/dtitle] [:db/ident] [:person/age] [:db.install/attribute] [:person/name]}
+```
+
+That spits out all the internal attributes plus the special ones we defined. Hurray!
 
