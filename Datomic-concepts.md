@@ -100,8 +100,25 @@ You can verify the results in the repl:
 user=> (q '[:find [?n ...] :where [?e :person/name ?n] [?e :person/age ?a]] (db conn))
 ```
 
-### Inside Out
+### The other way around
 
+We promised you that we would look at that weird underscore thingy - `:db.install/_attribute :db.part/db` while defining an attribute. We always keep our promises, so here we go ..
+
+Let's assume we want to model occupational details of a person. It'll be clumsy to include all job information as attributes of the person entity. Instead we can model a job entity and allow the person to "point" to it. This is where `db.type/ref` makes its entry. 
+
+```clojure
+user=> ; job attributes
+user=> @(d/transact conn [{:db/id #db/id[db.part/db] :db/ident :job/title :db/valueType :db.type/string :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
+user=> @(d/transact conn [{:db/id #db/id[db.part/db] :db/ident :job/salary :db/valueType :db.type/double :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
+user=> 
+user=> ; person references job
+user=> @(d/transact conn [{:db/id #db/id[db.part/db] :db/ident :person/job :db/valueType :db.type/ref :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
+user=> 
+user=> ; Lucy finds a job
+user=> @(d/transact conn [{:db/id 500 :job/title "Rockstar programmer" :job/salary 500000.00}])
+user=> @(d/transact conn [{:db/id 103 :person/job 500}])
+user=> (q '[:find ?j . :where [?e :person/name "Lucy"] [?e :person/job ?jb] [?jb :job/title ?j]] (db conn)) ; "Rockstar programmer"
+```
 
 
 
