@@ -100,6 +100,8 @@ You can verify the results in the repl:
 user=> (q '[:find [?n ...] :where [?e :person/name ?n] [?e :person/age ?a]] (db conn))
 ```
 
+### Inside Out
+
 
 
 
