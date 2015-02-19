@@ -142,3 +142,31 @@ user=> (q '[:find ?n :where [:db.part/db :db.install/attribute ?a] [?a :db/ident
 
 That spits out all the internal attributes plus the special ones we defined. Hurray!
 
+
+### Turtles all the way down
+
+Admit it! Didn't it tickle you to find out that the list of attributes are themselves maintained as an attribute? You are in luck, there's more in store.
+
+Let's dig deeper into `:db.install/attribute`
+```clojure
+user=> ; a pull within the find clause causes the entire entity to be projected
+user=> (q '[:find (pull ?a [*]) :where [?a :db/ident :db.install/attribute]] (db conn))
+[[{:db/id 13, :db/ident :db.install/attribute, :db/valueType {:db/id 20}, :db/cardinality {:db/id 36}, :db/doc "System attribute with type :db.type/ref. Asserting this attribute on :db.part/db with value v will install v as an attribute."}]]
+```
+
+The type and cardinality are just opaque integers. But don't worry, the `entity` API comes to the rescuse
+```clojure
+user=> (-> (db conn) (d/entity 36) (:db/ident))
+:db.cardinality/many
+user=> (-> (db conn) (d/entity 20) (:db/ident))
+:db.type/ref
+```
+
+That makes sense. `:db.install/attribute` is a `ref` because it "points" to other attribute definitions and it's cardinality is `many` obviously because there are "many" attributes.
+
+By now, something should be obvious. Everything is an entity in Datomic, even attribute definitions. The system is bootstrapped using some basic entities which set up the attribute types etc and everything else is built on top of that
+
+```clojure
+user=> (for [id (range 0 20)] (-> (db conn) (d/entity id) (:db/ident)))
+(:db.part/db :db/add :db/retract :db.part/tx :db.part/user nil nil nil nil nil :db/ident :db.install/partition :db.install/valueType :db.install/attribute :db.install/function :db/excise :db.excise/attrs :db.excise/beforeT :db.excise/before :db.alter/attribute)
+```
