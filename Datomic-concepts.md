@@ -45,11 +45,15 @@ Now, let's try adding some attribute definitions, entering some values for them 
 
 ```clojure
 user=> ; define attributes
-user=> @(d/transact conn [{:db/id 1001 :db/ident :person/name :db/valueType :db.type/string :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
-user=> @(d/transact conn [{:db/id 1002 :db/ident :person/age :db/valueType :db.type/long :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
+user=> @(d/transact conn [{:db/id 101 :db/ident :person/name :db/valueType :db.type/string :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
+user=> @(d/transact conn [{:db/id 102 :db/ident :person/age :db/valueType :db.type/long :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
 user=> ; add data
-user=> @(d/transact conn [{:db/id 1003 :person/name "Lucy" :person/age 32}])
-user=> @(d/transact conn [{:db/id 1004 :person/name "Fred"}])
+user=> @(d/transact conn [{:db/id 103 :person/name "Lucy" :person/age 32}])
+user=> @(d/transact conn [{:db/id 104 :person/name "Fred"}])
+user=> ; Now, add a new attribute
+user=> @(d/transact conn [{:db/id 105 :db/ident :person/address :db/valueType :db.type/string :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
+user=> ; add person including new attribute
+user=> @(d/transact conn [{:db/id 106 :person/name "Jerry" :person/age 44 :person/address "32 Hounds St"}])
 
 
 ```
