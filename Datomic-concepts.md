@@ -120,6 +120,11 @@ user=> @(d/transact conn [{:db/id 103 :person/job 500}])
 user=> (q '[:find ?j . :where [?e :person/name "Lucy"] [?e :person/job ?jb] [?jb :job/title ?j]] (db conn)) ; "Rockstar programmer"
 ```
 
+There's a better way to tie an entity to a reference without having to spell out its id. The expression `:db/id #db/id[db.part/db -501]` always generates the same unique id so we could also associate `Lucy` with a job this way:
 
+```clojure
+user=> @(d/transact conn [{:db/id #db/id[db.part/db -501] :job/title "Rockstar programmer" :job/salary 500000.00}])
+user=> @(d/transact conn [{:db/id 103 :person/job #db/id[db.part/db -501]}])
+```
 
 
