@@ -18,7 +18,7 @@ In his [pathbreaking paper](http://www.seas.upenn.edu/~zives/03f/cis550/codd.pdf
 These sets of values are the primary focus in this system of data modeling. Such a set of values is actually an attribute of a particular type, from which it draws its values. We should be able to abstractly define an attribute by specify a name and a type like this: `{id: name type: string}`. Attribute definitions in Datomic comes very close to this:
 
 ```clojure
-{:db/id 1001 :db/ident :person/name :db/valueType :db.type/string 
+{:db/id 101 :db/ident :person/name :db/valueType :db.type/string 
  :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}
 ```
 
@@ -41,12 +41,17 @@ user=> (d/create-database uri)
 user=> (def conn (d/connect uri))
 ```
 
-Now, let's try adding some attribute definitions, entering some values for them and test by querying:
+Let's try adding some attribute definitions for `name` and `age`:
 
 ```clojure
 user=> ; define attributes
 user=> @(d/transact conn [{:db/id 101 :db/ident :person/name :db/valueType :db.type/string :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
 user=> @(d/transact conn [{:db/id 102 :db/ident :person/age :db/valueType :db.type/long :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
+```
+
+Now, we have two attributes in the system. Going by the relational model, we could define new entities simply by choosing some attributes and picking some values from them. For eg. valid entities could look like `{name: "Lucy" age: 32}` or `{name: "Fred"}`. Datomic entities are exactly of the same form:
+
+```clojure
 user=> ; add data
 user=> @(d/transact conn [{:db/id 103 :person/name "Lucy" :person/age 32}])
 user=> @(d/transact conn [{:db/id 104 :person/name "Fred"}])
@@ -54,6 +59,4 @@ user=> ; Now, add a new attribute
 user=> @(d/transact conn [{:db/id 105 :db/ident :person/address :db/valueType :db.type/string :db/cardinality :db.cardinality/one :db.install/_attribute :db.part/db}])
 user=> ; add person including new attribute
 user=> @(d/transact conn [{:db/id 106 :person/name "Jerry" :person/age 44 :person/address "32 Hounds St"}])
-
-
 ```
