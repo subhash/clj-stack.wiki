@@ -24,9 +24,13 @@ These sets of values are the primary focus in this system of data modeling. Such
 
 Points to note:
 * The keywords are namespaced to prevent collision. `:db` starts for internal identifiers and `:person` happens to be the namespace we have chosen for the new attribute.
+
 * The first three pairs are fairly self-explanatory. We need an `id` to point to this attribute, an `ident` to give it a specific name and a `valueType` to specify the kind of values it can take. 
+
 * `:db/cardinality` specifies if this attribute can take one or many values and we'll see about this later.
+
 * The underscore in `:db.install/_attribute` provides a useful facility in referencing, but we'll have to wait until later to discuss it in detail
+
 * In all, this makes for a good definition for a person's `name` attribute. Let's define more attributes and play with them in the repl.
 
 
@@ -60,3 +64,14 @@ user=> @(d/transact conn [{:db/id 105 :db/ident :person/address :db/valueType :d
 user=> ; add person including new attribute
 user=> @(d/transact conn [{:db/id 106 :person/name "Jerry" :person/age 44 :person/address "32 Hounds St"}])
 ```
+
+* Note that we were able to create an entity simply by picking a subset of the available attributes and assigning values to them. We did not have to predefine a "schema" for our entities.
+
+* Also, we could add a new attribute on the go and use them in a new entity without affecting existing entities
+
+* It will quickly get tiring to manually assign unique ids to entities. Luckily, Datomic has a solution for this: `{:db/id #db/id[db.part/db]}` will automatically generate unique ids. `db.part/db` indicates a "partition" within which this id will be unique and is usually used for attribute definitions. For user data, we use `db.part/user`
+
+
+
+
+
