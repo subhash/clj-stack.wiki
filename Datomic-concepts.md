@@ -67,9 +67,25 @@ user=> @(d/transact conn [{:db/id 106 :person/name "Jerry" :person/age 44 :perso
 
 * Note that we were able to create an entity simply by picking a subset of the available attributes and assigning values to them. We did not have to predefine a "schema" for our entities.
 
+* The same entity can participate in different relations. i.e. we could also have added the values separately: `@(d/transact conn [{:db/id 103 :person/name "Lucy"}])` and `@(d/transact conn [{:db/id 103 :person/age 32}])` and the result would have been the same
+
 * Also, we could add a new attribute on the go and use them in a new entity without affecting existing entities
 
 * It will quickly get tiring to manually assign unique ids to entities. Luckily, Datomic has a solution for this: `{:db/id #db/id[db.part/db]}` will automatically generate unique ids. `db.part/db` indicates a "partition" within which this id will be unique and is usually used for attribute definitions. For user data, we use `db.part/user`
+
+
+### Querying for the truth
+
+It is useful to think of each Datomic transaction as addition of a fact. A query simply associates these facts together to form a relation, "restricting" the relation to a subset using conditions and "projecting" necessary attributes. Let's start with constructing a relation from attributes. This is of the form: `[<entity-id> <attribute name> <attribute value>]`. Since we are querying for unknowns, some of these will be constants and others will be Datomic variables like `?e`. For eg. `[?e :person/name ?n]` is a data-clause which is relating unknown entity `?e` to an unknown value of `?n` through the attribute `:person/name`. This will produce a relation of one column `:person/name` and will be populated with all the entities that have corresponding attribute facts.
+
+It is easy to see how to extend this to create more complex relations. For eg.
+
+``` clojure
+[?e :person/name ?n] [?e :person/age ?a] ; entities with both name and age
+[?e :person/name ?n] [?e :person/age 44] ; entities with any name but age equal to 44
+```
+
+
 
 
 
