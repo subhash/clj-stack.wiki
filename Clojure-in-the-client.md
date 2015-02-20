@@ -261,7 +261,7 @@ Here, we'll use the strategy of informing the parent component about this video 
         <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/js/bootstrap.min.js"></script>
 ```
 
-The final version of the client code, instrumented with bootstrap is available at https://github.com/subhash/clj-stack/blob/master/src/clj_stack/core.cljs
+The final version of the client code, instrumented with bootstrap is available at https://github.com/subhash/clj-stack/blob/client-only/src/clj_stack/core.cljs
 
 
 Next up  [[Clojure in the server]]
