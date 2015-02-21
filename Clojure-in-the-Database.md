@@ -4,7 +4,20 @@ As a finale, we will persist data in Datomic and attempt some queries on the dat
 
 Follow the [instructions](http://docs.datomic.com/getting-started.html) to download Datomic (Select the "Datomic Pro Starter Edition" version) and set up. Use the steps under the section `Running the transactor with the dev storage protocol` to set up a local transactor. Once set up, the transactor will print a URI like `datomic:dev://localhost:4334/<DB-NAME>`
 
-Also, add the following dependencies in project.clj to support Datomic API:
+Create a `dev-transactor.properties` using `config/samples/dev-transactor-template.properties` and filling in the license-key from https://my.datomic.com/account. Then start up a transactor using the cmd: `bin/transactor dev-transactor.properties`. To verify the starup, open another terminal windown and start a Peer REPL - `bin/repl`
+
+```clojure
+user=> (require '[datomic.api :as d])
+user=> (def uri "datomic:dev://localhost:4334/foo")         
+user=> (d/create-database uri)
+user=> (def conn (d/connect uri))
+user=> (d/q '[:find ?a :where [:db.part/db :db.install/attribute ?a]] (d/db conn))
+; #{[39] [40] [41] [10] [42] [11] [43] [12] [44] [13] [45] [14] [46] [15] [47] [16] [17] [18] [50] [19] [51] [52] [62]}
+```
+
+### Server-side changes
+
+Add the following dependencies in project.clj to use Datomic API on the server:
 
 ```clojure
 [ch.qos.logback/logback-classic "1.1.2" :exclusions [org.slf4j/slf4j-api]]
@@ -70,4 +83,12 @@ We also need some code to initialize the DB before the server starts - `src/clj/
     @(d/transact conn schema-tx)
     @(d/transact conn data-tx)
     (d/q '[:find ?vt :where [?v :video/title ?vt]] (d/db conn))))
+```
+
+We are ready to initialize the DB. Start up the server REPL using `lein repl`
+
+```clojure
+clj_stack.server=> (require '[clj_stack.db :as db] :reload-all)
+clj_stack.server=> (db/init)
+; #{["The Functional Final Frontier"] ["Intro to Datomic"]}
 ```
