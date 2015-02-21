@@ -2,7 +2,7 @@ As a finale, we will persist data in Datomic and attempt some queries on the dat
 
 ### Setting up Datomic
 
-Follow the [instructions](http://docs.datomic.com/getting-started.html) to download Datomic and set up. Use the steps under the section `Running the transactor with the dev storage protocol` to set up a local transactor. Once set up, the transactor will print a URI like `datomic:dev://localhost:4334/<DB-NAME>`
+Follow the [instructions](http://docs.datomic.com/getting-started.html) to download Datomic (Select the "Datomic Pro Starter Edition" version) and set up. Use the steps under the section `Running the transactor with the dev storage protocol` to set up a local transactor. Once set up, the transactor will print a URI like `datomic:dev://localhost:4334/<DB-NAME>`
 
 Also, add the following dependencies in project.clj to support Datomic API:
 
