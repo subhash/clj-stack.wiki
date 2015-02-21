@@ -1,4 +1,4 @@
-
+As a finale, we will persist data in Datomic and attempt some queries on the data-model. For a quick starter on Datomic, check out [[Datomic from the ground up]]
 
 ### Setting up Datomic
 
