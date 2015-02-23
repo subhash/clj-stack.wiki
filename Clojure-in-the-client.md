@@ -261,5 +261,6 @@ Here, we'll use the strategy of informing the parent component about this video 
         <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/js/bootstrap.min.js"></script>
 ```
 
-Code at [this point] (https://github.com/subhash/clj-stack/blob/client-only/src/clj_stack/core.cljs)
+Code at this point: https://github.com/subhash/clj-stack/blob/client-only/src/clj_stack/core.cljs
+
 Next up  [[Clojure in the server]]
