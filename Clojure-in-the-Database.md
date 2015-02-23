@@ -15,7 +15,7 @@ user=> (d/q '[:find ?a :where [:db.part/db :db.install/attribute ?a]] (d/db conn
 ; #{[39] [40] [41] [10] [42] [11] [43] [12] [44] [13] [45] [14] [46] [15] [47] [16] [17] [18] [50] [19] [51] [52] [62]}
 ```
 
-### Server-side changes
+### Setting up the Server
 
 Add the following dependencies in project.clj to use Datomic API on the server:
 
@@ -92,3 +92,41 @@ clj_stack.server=> (require '[clj_stack.db :as db] :reload-all)
 clj_stack.server=> (db/init)
 ; #{["The Functional Final Frontier"] ["Intro to Datomic"]}
 ```
+
+### Loading a persisted data model
+
+Since we have a persisted data model, we can get rid of the `data-model` atom defined in `service.clj` and adapt the `videos` function to query Datomic for all the videos:
+
+```clojure
+(defn videos [request]
+  (let [vs (d/q '[:find (pull ?v [*]) :where [?v :video/title ?t]] (d/db conn))]
+    (bootstrap/edn-response {:videos (vec (apply concat vs))})))
+```
+
+* This query seeks any entity that has a `:video/title` attribute assigned to it
+* The `pull` clause "pulls" the entire entity instead of the id
+
+The client code in `core.cljs` needs a minor update: The attribute name is now `:video/url` instead of `:url`:
+
+```clojure
+          (dom/iframe #js {:className "embed-responsive-item"
+                           :src (:video/url video)}))
+```
+
+Similarly, `add-video` needs to use the new attribute names for the new video
+```clojure
+video-data {:video/title title :video/url url}
+```
+Note that we also avoided the id attribute which needs to be automatically assigned by Datomic. We take care of that in the transaction below:
+```clojure
+; service.clj
+(defn add-video [request]
+  (let [video (:edn-params (body-params/edn-parser request))]
+    @(d/transact conn [(merge {:db/id #db/id[:db.part/user]} video)])
+    (ring-resp/response "ok")))
+```
+
+Restart the server and test by adding a new video. It should persist even across database restarts.
+
+
+### Removing videos
